@@ -1,0 +1,14 @@
+{
+  "name": "@workspace/ticket-bot",
+  "version": "1.0.0",
+  "description": "Discord Ticket Bot",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "better-sqlite3": "^11.5.0"
+  }
+}
