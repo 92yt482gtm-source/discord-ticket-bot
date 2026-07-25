@@ -1,11 +1,11 @@
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 const fs = require('fs');
 
 const dataDir = path.join(__dirname, '..', 'data');
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
-const db = new Database(path.join(dataDir, 'tickets.db'));
+const db = new DatabaseSync(path.join(dataDir, 'tickets.db'));
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS config (
@@ -43,7 +43,8 @@ db.exec(`
 
 // Config helpers
 function getConfig(guildId, key) {
-  const row = db.prepare('SELECT value FROM config WHERE guild_id = ? AND key = ?').get(guildId, key);
+  const stmt = db.prepare('SELECT value FROM config WHERE guild_id = ? AND key = ?');
+  const row = stmt.get(guildId, key);
   return row ? row.value : null;
 }
 
@@ -87,11 +88,7 @@ function createTicket(guildId, channelId, creatorId, category) {
 }
 
 function getTicketByChannel(channelId) {
-  return db.prepare('SELECT * FROM tickets WHERE channel_id = ?').get(channelId);
-}
-
-function getTicketById(id) {
-  return db.prepare('SELECT * FROM tickets WHERE id = ?').get(id);
+  return db.prepare('SELECT * FROM tickets WHERE channel_id = ?').get(channelId) || null;
 }
 
 function updateTicketClaim(channelId, claimantId) {
@@ -108,7 +105,7 @@ function closeTicket(channelId) {
 
 function getTicketCount(guildId) {
   const row = db.prepare('SELECT COUNT(*) as count FROM tickets WHERE guild_id = ?').get(guildId);
-  return row ? row.count : 0;
+  return row ? Number(row.count) : 0;
 }
 
 // Is admin helper
@@ -122,7 +119,7 @@ module.exports = {
   getConfig, setConfig,
   getAdminRoles, addAdminRole, removeAdminRole,
   getCategoryRole, setCategoryRole, getAllCategoryRoles,
-  createTicket, getTicketByChannel, getTicketById,
+  createTicket, getTicketByChannel,
   updateTicketClaim, clearTicketClaim, closeTicket,
   getTicketCount, isAdmin,
 };

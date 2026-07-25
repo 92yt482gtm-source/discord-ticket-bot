@@ -4,11 +4,10 @@
   "description": "Discord Ticket Bot",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "deploy": "node src/deploy-commands.js"
+    "start": "node --experimental-sqlite src/index.js",
+    "deploy": "node --experimental-sqlite src/deploy-commands.js"
   },
   "dependencies": {
-    "discord.js": "^14.16.3",
-    "better-sqlite3": "^11.5.0"
+    "discord.js": "^14.16.3"
   }
 }
